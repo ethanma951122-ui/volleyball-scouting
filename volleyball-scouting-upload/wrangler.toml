@@ -1,8 +1,0 @@
-name = "volleyball-scouting"
-pages_build_output_dir = "./public"
-compatibility_date = "2026-12-01"
-
-[[d1_databases]]
-binding = "DB"
-database_name = "volleyball-scouting"
-database_id = "76dd45f5-629a-46f3-985d-81be24ce75ab"
