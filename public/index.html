@@ -175,6 +175,11 @@
     .attack-error-title { font-weight: bold; font-size: 13px; color: #c0392b; margin: 14px 0 4px; }
     .attack-error-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; max-width: 360px; }
     .attack-error-list button { padding: 8px 12px; border-radius: 5px; border: none; background: #c0392b; color: white; cursor: pointer; font-size: 13px; }
+    .set-target-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; max-width: 420px; }
+    .set-target-list button { padding: 9px 12px; border-radius: 5px; border: none; background: #16a34a; color: white; cursor: pointer; font-size: 13px; }
+    .set-target-list button.zone { background: #2563eb; }
+    .set-target-list button.none { background: #6c757d; }
+    .set-section-title { font-weight: bold; font-size: 13px; margin: 12px 0 2px; }
 
     .seat .role-tag { font-size: 8px; color: #007bff; font-weight: bold; line-height: 1.1; }
     .seat.back-row .role-tag { color: #6c757d; }
@@ -412,7 +417,7 @@
             </div>
             <div class="quick-actions" id="quick-actions"></div>
             <div class="quick-status" id="quick-status"></div>
-            <div class="quick-note">快速預設會標記 ⚡：發球種類用上次種類（未設定時為飄球）、接發品質假設半到位（不指定接發球員、不計入個人接發統計）、攻擊方式依站位預設。賽後可用「撤銷上一分」回到本回合，關閉快速模式補上真實細節。</div>
+            <div class="quick-note">快速預設會標記 ⚡：發球種類用上次種類（未設定時為飄球）、接發品質假設半到位（不指定接發球員、不計入個人接發統計）、攻擊方式依站位預設；配球對象／位置由已記錄的舉球／修正球帶入，未指定時依攻擊球員補上。賽後可用「撤銷上一分」回到本回合，關閉快速模式補上真實細節。</div>
         </div>
 
         <div class="court">
@@ -464,7 +469,7 @@
             <span class="rule-hint">只改目前比分與發球方，不改陣容；會在歷史留一筆校正標記，不計入統計與正負分。</span>
         </div>
         <div class="cloud-bar"><span class="cloud-dot" id="cloud-dot"></span><span id="cloud-text">雲端：未設定</span></div>
-        <div class="rule-hint">依規則：自由球員僅能換上後排（1、5、6號位），輪轉到前排時會自動換回原球員。開賽前先在分數牌點選發球方，之後每次換發球（side-out）系統會自動幫贏球方輪轉一位。記錄失誤後對方自動得分並結束回合。攻擊後點對方前排球員，可選擇接球／攔網得分／攔網觸球。回合開始時點發球隊 1 號位可記錄發球（種類、Ace、失誤）。換人依國際規則限制（每局 6 次、先發與替補一對一、自由球員換位間須打過一球），回合進行中不能換人。</div>
+        <div class="rule-hint">依規則：自由球員僅能換上後排（1、5、6號位），輪轉到前排時會自動換回原球員。開賽前先在分數牌點選發球方，之後每次換發球（side-out）系統會自動幫贏球方輪轉一位。記錄失誤後對方自動得分並結束回合。第二觸點球員後選配球對象（或只選位置）；身分不是舉球員者自動記為修正球。攻擊後點對方前排球員，可選擇接球／攔網得分／攔網觸球。回合開始時點發球隊 1 號位可記錄發球（種類、Ace、失誤）。換人依國際規則限制（每局 6 次、先發與替補一對一、自由球員換位間須打過一球），回合進行中不能換人。</div>
     </div>
 
     <div class="side-panel">
@@ -481,7 +486,7 @@
 
         <div class="panel">
             <h3>📜 回合歷史</h3>
-            <div class="rule-hint">點任一回合可修改球員／攻擊方式／接發評分／失誤類型（不能改得分方、不能刪除回合）。</div>
+            <div class="rule-hint">點任一回合可修改球員／攻擊方式／配球對象與位置／舉球或修正球／接發評分／失誤類型（不能改得分方、不能刪除回合）。</div>
             <div class="history-box" id="history-box"></div>
         </div>
 
@@ -509,18 +514,18 @@
             </div>
             <div id="ps-note" class="ps-note"></div>
             <div class="table-wrap"><table>
-                <thead><tr><th>隊</th><th>背號</th><th>球員</th><th>出場局</th><th>在場回合</th><th>正負分</th><th>發球 次/Ace/失</th><th>接發 次/完美/有效</th><th>攻擊 次/得分/失誤/被攔</th><th>攻擊效率</th><th>攔網 得分/觸球</th><th>舉球/助攻</th><th>失誤</th></tr></thead>
+                <thead><tr><th>隊</th><th>背號</th><th>球員</th><th>出場局</th><th>在場回合</th><th>正負分</th><th>發球 次/Ace/失</th><th>接發 次/完美/有效</th><th>攻擊 次/得分/失誤/被攔</th><th>攻擊效率</th><th>攔網 得分/觸球</th><th>舉球·修正/助攻</th><th>失誤</th></tr></thead>
                 <tbody id="ps-body"></tbody>
             </table></div>
             <div id="ps-detail" class="ps-detail" style="display:none;"></div>
             <div id="ps-trend-wrap" style="display:none;">
                 <h3 style="font-size:14px;">逐場表現</h3>
                 <div class="table-wrap"><table>
-                    <thead><tr><th>日期</th><th>對手</th><th>在場回合</th><th>正負分</th><th>發球</th><th>接發</th><th>攻擊 次/得分/失誤/被攔</th><th>效率</th><th>攔網</th><th>舉球/助攻</th></tr></thead>
+                    <thead><tr><th>日期</th><th>對手</th><th>在場回合</th><th>正負分</th><th>發球</th><th>接發</th><th>攻擊 次/得分/失誤/被攔</th><th>效率</th><th>攔網</th><th>舉球·修正/助攻</th></tr></thead>
                     <tbody id="ps-trend"></tbody>
                 </table></div>
             </div>
-            <div class="rule-hint">攻擊「得分」＝該回合最後一觸且得分；「效率」＝(得分－失誤－被攔)÷攻擊次數；助攻＝舉球後隊友攻擊直接得分。正負分與出場局僅計有陣容紀錄的回合（新紀錄自動保存雙方場上六人，舊雲端回合無陣容者不計、不推估）。輸入背號可看該球員完整細分。只計已結算回合；雲端資料需先儲存才看得到。</div>
+            <div class="rule-hint">攻擊「得分」＝該回合最後一觸且得分；「效率」＝(得分－失誤－被攔)÷攻擊次數；助攻＝舉球／修正球後隊友攻擊直接得分（修正球助攻另計於個人細分）；配球以對象與位置記錄，不以攻擊方式分類。正負分與出場局僅計有陣容紀錄的回合（新紀錄自動保存雙方場上六人，舊雲端回合無陣容者不計、不推估）。輸入背號可看該球員完整細分。只計已結算回合；雲端資料需先儲存才看得到。</div>
         </details>
 
         <div class="panel">
@@ -553,9 +558,9 @@
         </div>
 
         <div class="panel">
-            <h3>🎯 舉球配球分析</h3>
+            <h3>🎯 舉球配球分析（對象／位置）</h3>
             <div class="table-wrap"><table>
-                <thead><tr><th>隊伍</th><th>舉球</th><th>攻擊方式</th><th>次數</th><th>直接得分</th><th>得分率</th></tr></thead>
+                <thead><tr><th>隊伍</th><th>舉球／修正球</th><th>配球對象</th><th>配球位置</th><th>次數</th><th>直接得分</th><th>得分率</th></tr></thead>
                 <tbody id="setter-analysis"></tbody>
             </table></div>
         </div>
@@ -680,8 +685,20 @@
         <h3 id="dump-modal-title">第二觸確認</h3>
         <div class="attack-modal-hint" id="dump-modal-hint"></div>
         <div class="attack-method-list" id="dump-method-list"></div>
-        <button class="dump-keep" onclick="chooseDump('keep')">維持舉球（不是攻擊）</button>
+        <button class="dump-keep" id="dump-keep-btn" onclick="chooseDump('keep')">維持舉球（不是攻擊）</button>
         <br><button class="modal-close" onclick="closeDumpModal()">取消（不記錄這下）</button>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="set-modal">
+    <div class="modal-box">
+        <h3 id="set-modal-title">舉球配球</h3>
+        <div class="attack-modal-hint" id="set-modal-hint"></div>
+        <div class="set-section-title">配球對象（點選即記錄，位置為其目前站位）</div>
+        <div class="set-target-list" id="set-target-list"></div>
+        <div class="set-section-title">或只記配球位置（未指定對象）</div>
+        <div class="set-target-list" id="set-zone-list"></div>
+        <button class="modal-close" onclick="closeSetModal()">取消（不記錄這下）</button>
     </div>
 </div>
 
@@ -745,7 +762,7 @@
             <tr><td>Ctrl+Z</td><td>撤銷上一分（比分、輪轉、發球方一併還原）</td></tr>
             <tr><td>U</td><td>撤銷上一擊</td></tr>
             <tr><td>Esc</td><td>取消目前選擇／關閉彈窗</td></tr>
-            <tr><td>彈窗內</td><td>發球：1/2/3 種類、I 被接起、A Ace、O 出界；接發：P 完美、G 半到位、N 不到位、E 失誤、0 不評分；攻擊：1–8 依畫面順序選方式、O 攻擊出界、N 攻擊掛網；攔網：2/3/4 切換攔網者、B 得分、T 觸球、R 接球；失誤：1–9 依畫面順序</td></tr>
+            <tr><td>彈窗內</td><td>發球：1/2/3 種類、I 被接起、A Ace、O 出界；接發：P 完美、G 半到位、N 不到位、E 失誤、0 不評分；攻擊：1–8 依畫面順序選方式、O 攻擊出界、N 攻擊掛網；攔網：2/3/4 切換攔網者、B 得分、T 觸球、R 接球；失誤：1–9 依畫面順序；配球：1–6 選該站位隊友、0 未指定</td></tr>
         </table>
         <div class="rule-hint">在輸入框、下拉選單或密碼欄打字時，快捷鍵不會觸發。</div>
         <button class="modal-close" onclick="closeShortcutHelp()">關閉（Esc）</button>
@@ -755,7 +772,7 @@
 <div class="modal-backdrop" id="edit-modal">
     <div class="modal-box" style="width:560px;max-width:94vw;max-height:88vh;overflow-y:auto;">
         <h3 id="edit-modal-title">修改歷史回合</h3>
-        <div class="rule-hint">只能改球員（限該回合場上六人）、攻擊方式、接發評分、失誤類型；得分方與比分不變。儲存後統計自動重算。</div>
+        <div class="rule-hint">只能改球員（限該回合場上六人）、攻擊方式、配球對象與位置、舉球或修正球、接發評分、失誤類型；得分方與比分不變。儲存後統計自動重算。</div>
         <div id="edit-list"></div>
         <button class="edit-save" onclick="applyHistoryEdit()">儲存修改</button>
         <button class="modal-close" onclick="closeHistoryEdit()">取消</button>
@@ -808,6 +825,7 @@
         { cat: 'play',    title: '接球／攻擊／攔網', items: ['接球失誤', '攻擊出界', '攻擊掛網', '攔網觸網'] }
     ];
     const ATTACK_ERROR_LABELS = ['攻擊出界', '攻擊掛網'];
+    const SET_ZONES = ['2號位', '3號位', '4號位', '後排'];
 
     const $ = id => document.getElementById(id);
     const other = team => (team === 'A' ? 'B' : 'A');
@@ -983,6 +1001,7 @@
     let pendingServe = null;
     let pendingReceive = null;
     let pendingDump = null;
+    let pendingSet = null;
     let faultPending = null;
     // 快速模式 / 快捷鍵狀態（不存檔；開關本身存在 state.settings.quickMode）
     let quickPendingAction = null;
@@ -1006,7 +1025,37 @@
     function touchLabel(t) {
         if (t.category === 'serve') return t.label + (t.result === 'ace' ? '·Ace' : t.result === 'fault' ? '·失誤' : '');
         if (t.category === 'receive' && t.kind === 'serve-receive' && t.rating) return `${t.label}·${RATING_SHORT[t.rating]}`;
+        if (t.category === 'set') {
+            const base = isCorrectionTouch(t) ? '修正球' : '舉球';
+            const zone = setTargetZoneText(t);
+            if (t.targetPlayer) return `${base}→#${t.targetPlayer}${zone ? '（' + zone + '）' : ''}`;
+            if (zone) return `${base}→${zone}`;
+            return base;
+        }
         return t.label;
+    }
+    // 舉球員身分以陣容設定角色為準；未設定角色者視為非舉球員，記修正球
+    function isSetterPlayer(team, player) {
+        return !!(state.teams[team] && state.teams[team].roles[player] === 'SET');
+    }
+    function isCorrectionTouch(t) {
+        return !!(t && t.category === 'set' && (t.correction || t.label === '修正球'));
+    }
+    function setTargetZoneText(t, nextAttack) {
+        if (t.targetZone) return t.targetZone;
+        const pos = t.targetPos || (nextAttack && nextAttack.pos);
+        if (!pos) return '';
+        return BACK_ROW.includes(Number(pos)) ? `後排${pos}號位` : `${pos}號位`;
+    }
+    // 配球未指定對象時，依下一觸攻擊球員補上對象／位置（快速模式與未指定皆適用）
+    function backfillSetTarget(team, player, pos) {
+        const touches = state.currentRally.touches;
+        const prev = touches[touches.length - 1];
+        if (prev && prev.category === 'set' && prev.team === team && !prev.targetPlayer) {
+            prev.targetPlayer = player;
+            if (!prev.targetPos && !prev.targetZone && pos) prev.targetPos = pos;
+            prev.targetInferred = true;
+        }
     }
 
     // ---------- 局／比賽狀態 ----------
@@ -1487,7 +1536,7 @@
             if (waveCountNew > 3) waveCountNew = 1;
             activeTeamNew = team;
             if (waveCountNew === 1) { category = 'receive'; label = '接球'; kind = 'dig'; }
-            else if (waveCountNew === 2) { category = 'set'; label = '舉球'; }
+            else if (waveCountNew === 2) { category = 'set'; label = isSetterPlayer(team, player) ? '舉球' : '修正球'; }
             else { category = 'attack'; label = null; }
         } else {
             activeTeamNew = team; waveCountNew = 1; category = 'receive'; label = '接球';
@@ -1497,6 +1546,11 @@
         if (category === 'attack') {
             pendingAttack = { team, pos, player, waveCountNew, activeTeamNew };
             openAttackModal();
+            return;
+        }
+        if (category === 'set') {
+            pendingSet = { team, pos, player, waveCountNew, activeTeamNew };
+            openSetModal();
             return;
         }
         if (category === 'receive' && kind === 'serve-receive' && state.settings.rateReceive) {
@@ -1617,15 +1671,68 @@
         render();
     }
 
+    // ---------- 舉球配球／修正球 ----------
+    function openSetModal() {
+        const ps = pendingSet;
+        if (!ps) return;
+        const correction = !isSetterPlayer(ps.team, ps.player);
+        const role = state.teams[ps.team].roles[ps.player];
+        $('set-modal-title').innerText = correction
+            ? `${state.teams[ps.team].name} #${ps.player}（${ps.pos}號位）修正球`
+            : `${state.teams[ps.team].name} #${ps.player}（${ps.pos}號位）舉球配球`;
+        $('set-modal-hint').innerText = correction
+            ? `身分${role ? '為' + ROLE_LABEL[role] : '未設定'}，不是舉球員，這下記為修正球。選配球對象與位置，不記攻擊方式。`
+            : '選配球對象與位置，不記攻擊方式（攻擊方式在下一觸記錄）。';
+        const disp = displayPositions(ps.team);
+        $('set-target-list').innerHTML = [4, 3, 2, 6, 5, 1]
+            .filter(pos => disp[pos].player && String(disp[pos].player) !== String(ps.player))
+            .map(pos => {
+                const num = disp[pos].player;
+                const r = state.teams[ps.team].roles[num];
+                return `<button onclick="chooseSetTarget('${num}', ${pos})">${pos}號位 #${num}${r ? ' ' + ROLE_LABEL[r] : ''}</button>`;
+            }).join('') + `<button class="none" onclick="chooseSetTarget('', '')">未指定對象</button>`;
+        $('set-zone-list').innerHTML = SET_ZONES.map(z =>
+            `<button class="zone" onclick="chooseSetTarget('', '', '${z}')">${z}</button>`).join('');
+        $('set-modal').classList.add('show');
+    }
+    function closeSetModal() {
+        $('set-modal').classList.remove('show');
+        pendingSet = null;
+    }
+    function chooseSetTarget(targetPlayer, targetPos, targetZone) {
+        const ps = pendingSet;
+        if (!ps) return;
+        const correction = !isSetterPlayer(ps.team, ps.player);
+        const rally = state.currentRally;
+        rally.activeTeam = ps.activeTeamNew;
+        rally.waveCount = ps.waveCountNew;
+        const touch = stampTouch({ team: ps.team, pos: ps.pos, player: ps.player, category: 'set',
+            label: correction ? '修正球' : '舉球', correction });
+        if (targetPlayer) {
+            touch.targetPlayer = String(targetPlayer);
+            const r = state.teams[ps.team].roles[targetPlayer];
+            if (r) touch.targetRole = r;
+        }
+        if (targetPos) touch.targetPos = Number(targetPos);
+        if (targetZone) touch.targetZone = targetZone;
+        rally.touches.push(touch);
+        closeSetModal();
+        saveData();
+        render();
+    }
+
     // ---------- 二次球攻擊（吊球） ----------
     function openDumpModal(ctx) {
         pendingDump = ctx;
         const touches = state.currentRally.touches;
         const last = touches[touches.length - 1];
         $('dump-modal-title').innerText = `${last.team}#${last.player} 的第二觸是…`;
+        const lastLabel = isCorrectionTouch(last) ? '修正球' : '舉球';
         $('dump-modal-hint').innerText = ctx.mode === 'score'
-            ? '你按了得分，但最後一觸是舉球：這是二次球攻擊直接得分嗎？'
-            : '對方在舉球後立刻觸球：這球是二次球攻擊（吊球等），還是舉球過網？';
+            ? `你按了得分，但最後一觸是${lastLabel}：這是二次球攻擊直接得分嗎？`
+            : `對方在${lastLabel}後立刻觸球：這球是二次球攻擊（吊球等），還是${lastLabel}過網？`;
+        const keepBtn = $('dump-keep-btn');
+        if (keepBtn) keepBtn.innerText = `維持${lastLabel}（不是攻擊）`;
         $('dump-method-list').innerHTML = DUMP_METHODS.map(m =>
             `<button class="recommended" onclick="chooseDump('${m}')">${m}</button>`).join('');
         $('dump-modal').classList.add('show');
@@ -1647,6 +1754,8 @@
             last.label = choice;
             last.second = true;
             delete last.kind; delete last.rating;
+            delete last.correction; delete last.targetPlayer; delete last.targetPos;
+            delete last.targetZone; delete last.targetRole; delete last.targetInferred;
             state.currentRally.waveCount = 3;
         }
         if (ctx.mode === 'score') {
@@ -1687,6 +1796,7 @@
 
     function chooseAttackMethod(methodText) {
         const { team, pos, player, waveCountNew, activeTeamNew } = pendingAttack;
+        backfillSetTarget(team, player, pos);
         state.currentRally.activeTeam = activeTeamNew;
         state.currentRally.waveCount = waveCountNew;
         const touch = stampTouch({ team, pos, player, category: 'attack', label: methodText });
@@ -1711,6 +1821,7 @@
         state.currentRally.activeTeam = activeTeamNew;
         state.currentRally.waveCount = waveCountNew;
         const method = quickDefaultAttackMethod(team, pos, player);
+        backfillSetTarget(team, player, pos);
         state.currentRally.touches.push(stampTouch({ team, pos, player, category: 'attack', label: method }));
         const fault = stampTouch({ category: 'play', label, team, pos, player });
         pendingAttack = null;
@@ -1835,6 +1946,7 @@
 
     function recordFault(team, pos, player) {
         if (faultPending && faultPending.category === 'serve' && liberoServeBlocked(team, player)) return;
+        if (faultPending && ATTACK_ERROR_LABELS.includes(faultPending.label)) backfillSetTarget(team, player, pos);
         const winner = other(team);
         const fault = stampTouch({ category: faultPending.category, label: faultPending.label, team, pos, player });
         faultPending = null;
@@ -1993,7 +2105,7 @@
             return;
         }
         const header = ['局', '回合序', '得分隊伍', '時間', '棒次', '隊伍', '位置', '背號', '類別', '內容',
-            '攔網人數', '結果', '接球類型', '評分', '快速預設', '輪轉位置', '站位階段', '反輪', '舉球輪次A', '舉球輪次B'];
+            '攔網人數', '結果', '接球類型', '評分', '快速預設', '輪轉位置', '站位階段', '反輪', '舉球輪次A', '舉球輪次B', '配球對象', '配球位置', '修正球'];
         const rows = [];
         realHistory().slice().reverse().forEach((rally, ri) => {
             rally.touches.forEach((t, ti) => {
@@ -2003,14 +2115,17 @@
                     touchPlayerText(t), t.category, t.label,
                     isBlock ? t.blockers.length : '', t.result || '', t.kind === 'serve-receive' ? t.kind : '', t.kind === 'serve-receive' ? (t.rating || '') : '',
                     (t.quick || rally.quick) ? '⚡快速預設' : '', t.rotationPos ?? '', t.phase === 'common' ? '常用站位' : t.phase === 'rotation' ? '輪轉站位' : '',
-                    rally.reverse ? '反輪' : '', rally.rotationInfo?.setterPos?.A ?? '', rally.rotationInfo?.setterPos?.B ?? '']);
+                    rally.reverse ? '反輪' : '', rally.rotationInfo?.setterPos?.A ?? '', rally.rotationInfo?.setterPos?.B ?? '',
+                    t.category === 'set' ? (t.targetPlayer || '') : '',
+                    t.category === 'set' ? setTargetZoneText(t) : '',
+                    t.category === 'set' && isCorrectionTouch(t) ? '修正球' : '']);
             });
             if (rally.fault) {
                 const f = rally.fault;
                 rows.push([rally.set || 1, ri + 1, rally.winner, rally.time, rally.touches.length + 1, f.team, f.pos, f.player,
                     'fault', f.label, '', '', '', '', (f.quick || rally.quick) ? '⚡快速預設' : '', f.rotationPos ?? '',
                     f.phase === 'common' ? '常用站位' : f.phase === 'rotation' ? '輪轉站位' : '', rally.reverse ? '反輪' : '',
-                    rally.rotationInfo?.setterPos?.A ?? '', rally.rotationInfo?.setterPos?.B ?? '']);
+                    rally.rotationInfo?.setterPos?.A ?? '', rally.rotationInfo?.setterPos?.B ?? '', '', '', '']);
             }
         });
         const csv = [header, ...rows].map(r => r.join(',')).join('\n');
@@ -2102,6 +2217,7 @@
             if (action === 'attack-kill' || action === 'attack-error') {
                 const method = quickDefaultAttackMethod(team, pos, player);
                 defaults.attackMethod = method + '（快速預設）';
+                backfillSetTarget(team, player, pos);
                 rally.touches.push(stampTouch({ team, pos, player, category: 'attack', label: method, quick: true }));
                 if (action === 'attack-kill') winner = team;
                 else { winner = other(team); fault = stampTouch({ category: 'play', label: '攻擊出界', team, pos, player, quick: true }); }
@@ -2209,6 +2325,16 @@
             else if (kl === 'r') chooseBlockAction('receive');
             return true;
         }
+        if (modalId === 'set-modal') {
+            if (k === '0') { chooseSetTarget('', ''); return true; }
+            const n = Number(k);
+            if (pendingSet && n >= 1 && n <= 6) {
+                const disp = displayPositions(pendingSet.team);
+                if (disp[n].player && String(disp[n].player) !== String(pendingSet.player))
+                    chooseSetTarget(disp[n].player, n);
+            }
+            return true;
+        }
         if (modalId === 'dump-modal') {
             const n = Number(k);
             if (n >= 1 && n <= DUMP_METHODS.length) chooseDump(DUMP_METHODS[n - 1]);
@@ -2234,7 +2360,7 @@
         if (e.key === 'Escape') {
             if (typing) t.blur();
             document.querySelectorAll('.modal-backdrop.show').forEach(m => m.classList.remove('show'));
-            pendingServe = pendingReceive = pendingAttack = pendingBlock = pendingDump = null;
+            pendingServe = pendingReceive = pendingAttack = pendingBlock = pendingDump = pendingSet = null;
             quickPendingAction = null; quickSelected = null; kbDigitBuffer = '';
             if (faultPending) cancelFaultMode();
             if (subModeOn) toggleSubMode();
@@ -2289,6 +2415,12 @@
         if (current != null && current !== '' && !vals.map(String).includes(String(current))) vals.push(current);
         return vals.map(v => `<option value="${escHtml(v)}" ${String(v) === String(current) ? 'selected' : ''}>${escHtml(labels && labels[v] ? labels[v] : v)}</option>`).join('');
     }
+    function editTargetOptions(rally, team, current) {
+        const players = rallyLineupPlayers(rally, team);
+        if (current && !players.includes(String(current))) players.push(String(current));
+        return `<option value="" ${!current ? 'selected' : ''}>未指定</option>` +
+            players.map(n => `<option value="${escHtml(n)}" ${String(n) === String(current) ? 'selected' : ''}>#${escHtml(n)}</option>`).join('');
+    }
     function openHistoryEdit(idx) {
         const rally = state.history[idx];
         if (!rally || rally.correction) return;
@@ -2310,6 +2442,14 @@
                 extra = `<label>攻擊方式 <select id="edit-label-${ti}">${editSelectOptions(methods, t.label)}</select></label>`;
             } else if (t.category === 'serve') {
                 extra = `<label>發球種類 <select id="edit-label-${ti}">${editSelectOptions(SERVE_TYPES, t.label)}</select></label>`;
+            } else if (t.category === 'set') {
+                const curType = isCorrectionTouch(t) ? '修正球' : '舉球';
+                const nxt = (rally.touches || [])[ti + 1];
+                const curTarget = t.targetPlayer || (nxt && nxt.category === 'attack' && nxt.team === t.team ? nxt.player : '');
+                const curZone = t.targetZone || (t.targetPos ? (BACK_ROW.includes(Number(t.targetPos)) ? '後排' : t.targetPos + '號位') : '');
+                extra = `<label>類型 <select id="edit-set-type-${ti}">${editSelectOptions(['舉球','修正球'], curType)}</select></label>` +
+                    `<label>配球對象 <select id="edit-set-target-${ti}">${editTargetOptions(rally, t.team, curTarget)}</select></label>` +
+                    `<label>配球位置 <select id="edit-set-zone-${ti}">${editSelectOptions(['','2號位','3號位','4號位','後排'], curZone, { '': '未指定' })}</select></label>`;
             } else if (t.category === 'receive' && t.kind === 'serve-receive') {
                 extra = `<label>接發評分 <select id="edit-rating-${ti}">${editSelectOptions(['perfect','good','poor',''], t.rating || '', { perfect: '完美', good: '半到位', poor: '不到位', '': '不評分' })}</select></label>`;
             }
@@ -2338,7 +2478,10 @@
         (rally.touches || []).forEach((t, ti) => {
             if (t.category === 'block' && t.blockers && t.blockers.length) {
                 t.blockers.forEach((b, bi) => checks.push({ team: t.team, value: $(`edit-blocker-${ti}-${bi}`)?.value }));
-            } else checks.push({ team: t.team, value: $(`edit-player-${ti}`)?.value });
+            } else {
+                checks.push({ team: t.team, value: $(`edit-player-${ti}`)?.value });
+                if (t.category === 'set') checks.push({ team: t.team, value: $(`edit-set-target-${ti}`)?.value });
+            }
         });
         if (rally.fault) checks.push({ team: rally.fault.team, value: $('edit-fault-player')?.value });
         for (const c of checks) {
@@ -2361,6 +2504,42 @@
                 if (labelEl && labelEl.value) t.label = labelEl.value;
                 const ratingEl = $(`edit-rating-${ti}`);
                 if (ratingEl) t.rating = ratingEl.value || null;
+                if (t.category === 'set') {
+                    const typeEl = $(`edit-set-type-${ti}`);
+                    const origType = isCorrectionTouch(t) ? '修正球' : '舉球';
+                    let newType = typeEl ? typeEl.value : origType;
+                    // 球員改成非舉球員（或改回舉球員）且未手動改類型時，依新身分自動判定
+                    if (v && String(v) !== String(oldPlayer) && newType === origType) {
+                        const r = state.teams[t.team].roles[v];
+                        if (r) newType = r === 'SET' ? '舉球' : '修正球';
+                    }
+                    t.label = newType;
+                    t.correction = newType === '修正球';
+                    const targetEl = $(`edit-set-target-${ti}`);
+                    if (targetEl) {
+                        if (targetEl.value) {
+                            t.targetPlayer = targetEl.value;
+                            const tr = state.teams[t.team].roles[targetEl.value];
+                            if (tr) t.targetRole = tr; else delete t.targetRole;
+                        } else { delete t.targetPlayer; delete t.targetRole; }
+                        delete t.targetInferred;
+                    }
+                    const zoneEl = $(`edit-set-zone-${ti}`);
+                    if (zoneEl) {
+                        delete t.targetPos;
+                        if (zoneEl.value) t.targetZone = zoneEl.value; else delete t.targetZone;
+                    }
+                }
+                // 攻擊球員改人時，同步上一觸配球對象（若原本指向舊攻擊者）
+                if (t.category === 'attack' && v && String(v) !== String(oldPlayer)) {
+                    const prev = (rally.touches || [])[ti - 1];
+                    if (prev && prev.category === 'set' && prev.team === t.team
+                        && String(prev.targetPlayer || '') === String(oldPlayer)) {
+                        prev.targetPlayer = v;
+                        const tr = state.teams[t.team].roles[v];
+                        if (tr) prev.targetRole = tr; else delete prev.targetRole;
+                    }
+                }
                 // 同步相關失誤的球員（攻擊出界/攻擊掛網/發球失誤/接球失誤）
                 const f = rally.fault;
                 if (f && v && f.team === t.team && String(f.player) === String(oldPlayer)
@@ -2566,6 +2745,20 @@
         state.history.forEach(rally => {
             const touches = rally.touches;
             touches.forEach((t, i) => {
+                if (t.category === 'set') {
+                    // 配球以對象與位置分組（舊資料無對象時由下一觸攻擊補上）
+                    const nxt = touches[i + 1];
+                    const atk = (nxt && nxt.category === 'attack' && nxt.team === t.team) ? nxt : null;
+                    const target = t.targetPlayer || (atk ? atk.player : '');
+                    const zone = setTargetZoneText(t, atk) || '未指定';
+                    const corr = isCorrectionTouch(t);
+                    const key = [t.team, t.player, corr ? '修正球' : '舉球', target || '未指定', zone].join('|');
+                    if (!setterStats[key]) setterStats[key] = { team: t.team, setter: t.player, corr,
+                        target: target ? '#' + target : '未指定', zone, attempts: 0, kills: 0 };
+                    setterStats[key].attempts++;
+                    if (atk && isKillTouch(rally, i + 1)) setterStats[key].kills++;
+                    return;
+                }
                 if (t.category !== 'attack') return;
                 const kill = isKillTouch(rally, i);
                 if (!t.second) { // 二次攻擊(吊球)另表統計，不混入各位置進攻
@@ -2576,13 +2769,6 @@
                 const nxt = touches[i + 1];
                 const blocked = nxt && nxt.category === 'block' && nxt.result === 'point' && nxt.team !== t.team;
 
-                const prev = touches[i - 1];
-                if (prev && prev.category === 'set' && prev.team === t.team) {
-                    const key = t.team + '|' + prev.player + '|' + t.label;
-                    if (!setterStats[key]) setterStats[key] = { team: t.team, setter: prev.player, method: t.label, attempts: 0, kills: 0 };
-                    setterStats[key].attempts++;
-                    if (kill) setterStats[key].kills++;
-                }
 
                 const pKey = t.team + '|' + t.player + '|' + t.label;
                 if (!playerAttackStats[pKey]) playerAttackStats[pKey] = { team: t.team, player: t.player, method: t.label, attempts: 0, kills: 0, blocked: 0 };
@@ -2610,8 +2796,8 @@
 
         const setterRows = Object.values(setterStats).sort((a, b) =>
             a.team.localeCompare(b.team) || a.setter.localeCompare(b.setter) || b.attempts - a.attempts);
-        $('setter-analysis').innerHTML = setterRows.length === 0 ? emptyRow(6) : setterRows.map(s =>
-            `<tr><td>${s.team}</td><td>#${s.setter}</td><td>${s.method}</td><td>${s.attempts}</td><td>${s.kills}</td><td>${pct(s.kills, s.attempts)}</td></tr>`).join('');
+        $('setter-analysis').innerHTML = setterRows.length === 0 ? emptyRow(7) : setterRows.map(s =>
+            `<tr><td>${s.team}</td><td>#${s.setter} ${s.corr ? '修正球' : '舉球'}</td><td>${s.target}</td><td>${s.zone}</td><td>${s.attempts}</td><td>${s.kills}</td><td>${pct(s.kills, s.attempts)}</td></tr>`).join('');
 
         const playerRows = Object.values(playerAttackStats).sort((a, b) => sortTP(a, b) || b.attempts - a.attempts);
         $('player-attack-analysis').innerHTML = playerRows.length === 0 ? emptyRow(8) : playerRows.map(s =>
@@ -2996,7 +3182,7 @@
                  atk: 0, kill: 0, atkErr: 0, blocked: 0, blkPt: 0, blkTouch: 0, faults: 0,
                  onCourt: 0, ptsWon: 0, ptsLost: 0, setsMap: {},
                  serveTypes: {}, atkPos: {}, atkRotPos: {}, atkMethod: {}, second: { n: 0, kill: 0, methods: {} },
-                 blockSize: {}, faultTypes: {}, setting: { sets: 0, assists: 0, distMethod: {}, distPos: {} } };
+                 blockSize: {}, faultTypes: {}, setting: { sets: 0, assists: 0, corrections: 0, correctionAssists: 0, distTarget: {}, distPos: {} } };
     }
     const psBump = (obj, key, fields) => { const o = obj[key] || (obj[key] = { n: 0, kill: 0, err: 0, blocked: 0, ace: 0 }); o.n++; (fields || []).forEach(f => o[f]++); return o; };
     function psLineupsOf(r) {
@@ -3039,12 +3225,17 @@
                     o.rcv++;
                     if (t.rating === 'perfect') o.perf++; else if (t.rating === 'good') o.good++; else if (t.rating === 'poor') o.poor++;
                 } else if (t.category === 'set') {
-                    const o = get(t.team, t.player); o.setting.sets++;
-                    if (nx && nx.category === 'attack' && nx.team === t.team) {
-                        o.setting.distMethod[nx.label || '未記錄'] = (o.setting.distMethod[nx.label || '未記錄'] || 0) + 1;
-                        const zp = (nx.pos || '?') + '號位';
-                        o.setting.distPos[zp] = (o.setting.distPos[zp] || 0) + 1;
-                        if (i + 1 === ts.length - 1 && r.winner === t.team) o.setting.assists++;
+                    const o = get(t.team, t.player);
+                    const corr = isCorrectionTouch(t);
+                    if (corr) o.setting.corrections++; else o.setting.sets++;
+                    const atk = (nx && nx.category === 'attack' && nx.team === t.team) ? nx : null;
+                    const target = t.targetPlayer || (atk ? atk.player : '');
+                    const tk = target ? '#' + target : '未指定';
+                    o.setting.distTarget[tk] = (o.setting.distTarget[tk] || 0) + 1;
+                    const zp = setTargetZoneText(t, atk) || '未指定';
+                    o.setting.distPos[zp] = (o.setting.distPos[zp] || 0) + 1;
+                    if (atk && i + 1 === ts.length - 1 && r.winner === t.team && !r.fault) {
+                        if (corr) o.setting.correctionAssists++; else o.setting.assists++;
                     }
                 } else if (t.category === 'attack') {
                     const o = get(t.team, t.player); o.atk++;
@@ -3097,7 +3288,9 @@
         Object.entries(o.second.methods || {}).forEach(([k, v]) => { const d = total.second.methods[k] || (total.second.methods[k] = { n:0, kill:0, err:0, blocked:0, ace:0 }); d.n += v.n; d.kill += v.kill; });
         ['blockSize','faultTypes'].forEach(group => Object.entries(o[group] || {}).forEach(([k, v]) => total[group][k] = (total[group][k] || 0) + v));
         total.setting.sets += o.setting.sets; total.setting.assists += o.setting.assists;
-        ['distMethod','distPos'].forEach(group => Object.entries(o.setting[group] || {}).forEach(([k, v]) => total.setting[group][k] = (total.setting[group][k] || 0) + v));
+        total.setting.corrections += o.setting.corrections || 0;
+        total.setting.correctionAssists += o.setting.correctionAssists || 0;
+        ['distTarget','distPos'].forEach(group => Object.entries(o.setting[group] || {}).forEach(([k, v]) => total.setting[group][k] = (total.setting[group][k] || 0) + v));
         return total;
     }
     const psPlusMinus = o => o.ptsWon - o.ptsLost;
@@ -3118,7 +3311,7 @@
             `<td>${o.srv}/${o.ace}/${o.srvErr}</td>` +
             `<td>${o.rcv}／${psPct(o.perf, o.rcv)}／${psPct(o.perf + o.good, o.rcv)}</td>` +
             `<td>${o.atk}/${o.kill}/${o.atkErr}/${o.blocked}</td><td>${psEff(o)}</td>` +
-            `<td>${o.blkPt}/${o.blkTouch}</td><td>${o.setting.sets}/${o.setting.assists}</td><td>${o.faults}</td></tr>`;
+            `<td>${o.blkPt}/${o.blkTouch}</td><td>${o.setting.sets + (o.setting.corrections || 0)}/${o.setting.assists + (o.setting.correctionAssists || 0)}</td><td>${o.faults}</td></tr>`;
     }
     const psMapText = (obj, fmt) => Object.entries(obj || {}).sort((a,b) => (b[1].n ?? b[1]) - (a[1].n ?? a[1]))
         .map(([k, v]) => `${psEsc(k)}：${fmt(v)}`).join('；') || '無';
@@ -3133,14 +3326,14 @@
             `攻擊位置（站位）：${psMapText(o.atkPos, atkFmt)}<br>攻擊輪轉位置：${psMapText(o.atkRotPos, atkFmt)}<br>攻擊手段：${psMapText(o.atkMethod, atkFmt)}<br>` +
             `二次球：${o.second.n}次/${o.second.kill}得分（${psMapText(o.second.methods, v => `${v.n}次/${v.kill}得分`)}）<br>` +
             `攔網：得分 ${o.blkPt}、觸球 ${o.blkTouch}；參與人數 ${psMapText(o.blockSize, v => v + '次')}<br>` +
-            `舉球：${o.setting.sets}次、助攻 ${o.setting.assists}；配球手段 ${psMapText(o.setting.distMethod, v => v + '次')}；配球位置 ${psMapText(o.setting.distPos, v => v + '次')}<br>` +
+            `舉球：${o.setting.sets}次、助攻 ${o.setting.assists}；修正球：${o.setting.corrections || 0}次、修正助攻 ${o.setting.correctionAssists || 0}；配球對象 ${psMapText(o.setting.distTarget, v => v + '次')}；配球位置 ${psMapText(o.setting.distPos, v => v + '次')}<br>` +
             `失誤類型：${psMapText(o.faultTypes, v => v + '次')}</div>`;
         }).join('<hr>');
     }
     function psRenderTable(rows, filter) {
         const f = (filter || '').trim();
         if (f) rows = rows.filter(r => String(r.o.player) === f);
-        else rows = rows.filter(r => r.o.onCourt > 0 || ['srv','rcv','atk','blkPt','blkTouch','faults'].some(k => r.o[k] > 0) || r.o.setting.sets > 0);
+        else rows = rows.filter(r => r.o.onCourt > 0 || ['srv','rcv','atk','blkPt','blkTouch','faults'].some(k => r.o[k] > 0) || r.o.setting.sets > 0 || (o.setting.corrections || 0) > 0);
         rows.sort((a, b) => a.label.localeCompare(b.label) || (parseInt(a.o.player) || 0) - (parseInt(b.o.player) || 0));
         $('ps-body').innerHTML = rows.length ? rows.map(r => psRowHtml(r.o, r.label)).join('')
             : '<tr><td colspan="13" style="color:#aaa;">沒有資料</td></tr>';
@@ -3271,7 +3464,7 @@
                     $('ps-trend').innerHTML = trend.length ? trend.map(({ m, side, o }) => {
                         const opp = psTeamName(side === 'A' ? m.team_b_id : m.team_a_id);
                         return `<tr><td>${psEsc(psDate(m.created_at))}</td><td>${psEsc(opp)}</td><td>${o.onCourt || '—'}</td><td>${psFmtPM(o)}</td><td>${o.srv}/${o.ace}/${o.srvErr}</td>` +
-                               `<td>${o.rcv}／${psPct(o.perf, o.rcv)}／${psPct(o.perf + o.good, o.rcv)}</td><td>${o.atk}/${o.kill}/${o.atkErr}/${o.blocked}</td><td>${psEff(o)}</td><td>${o.blkPt}/${o.blkTouch}</td><td>${o.setting.sets}/${o.setting.assists}</td></tr>`;
+                               `<td>${o.rcv}／${psPct(o.perf, o.rcv)}／${psPct(o.perf + o.good, o.rcv)}</td><td>${o.atk}/${o.kill}/${o.atkErr}/${o.blocked}</td><td>${psEff(o)}</td><td>${o.blkPt}/${o.blkTouch}</td><td>${o.setting.sets + (o.setting.corrections || 0)}/${o.setting.assists + (o.setting.correctionAssists || 0)}</td></tr>`;
                     }).join('') : '<tr><td colspan="10" style="color:#aaa;">這位球員在這支球隊沒有紀錄</td></tr>';
                 }
             }
