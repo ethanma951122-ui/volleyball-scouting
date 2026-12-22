@@ -469,7 +469,7 @@
             <span class="rule-hint">只改目前比分與發球方，不改陣容；會在歷史留一筆校正標記，不計入統計與正負分。</span>
         </div>
         <div class="cloud-bar"><span class="cloud-dot" id="cloud-dot"></span><span id="cloud-text">雲端：未設定</span></div>
-        <div class="rule-hint">依規則：自由球員僅能換上後排（1、5、6號位），輪轉到前排時會自動換回原球員。開賽前先在分數牌點選發球方，之後每次換發球（side-out）系統會自動幫贏球方輪轉一位。記錄失誤後對方自動得分並結束回合。第二觸點球員後選配球對象（或只選位置）；身分不是舉球員者自動記為修正球。攻擊後點對方前排球員，可選擇接球／攔網得分／攔網觸球。回合開始時點發球隊 1 號位可記錄發球（種類、Ace、失誤）。換人依國際規則限制（每局 6 次、先發與替補一對一、自由球員換位間須打過一球），回合進行中不能換人。</div>
+        <div class="rule-hint">依規則：自由球員僅能換上後排（1、5、6號位），輪轉到前排時會自動換回原球員。開賽前先在分數牌點選發球方，之後每次換發球（side-out）系統會自動幫贏球方輪轉一位。記錄失誤後對方自動得分並結束回合。第二觸點球員後選配球對象（或只選位置），也可直接選二次攻擊（吊球／二次球扣球／推攻）；配球時身分不是舉球員者自動記為修正球。攻擊後點對方前排球員，可選擇接球／攔網得分／攔網觸球。回合開始時點發球隊 1 號位可記錄發球（種類、Ace、失誤）。換人依國際規則限制（每局 6 次、先發與替補一對一、自由球員換位間須打過一球），回合進行中不能換人。</div>
     </div>
 
     <div class="side-panel">
@@ -698,6 +698,8 @@
         <div class="set-target-list" id="set-target-list"></div>
         <div class="set-section-title">或只記配球位置（未指定對象）</div>
         <div class="set-target-list" id="set-zone-list"></div>
+        <div class="set-section-title">或這下直接二次攻擊（不配球）</div>
+        <div class="attack-method-list" id="set-dump-list"></div>
         <button class="modal-close" onclick="closeSetModal()">取消（不記錄這下）</button>
     </div>
 </div>
@@ -762,7 +764,7 @@
             <tr><td>Ctrl+Z</td><td>撤銷上一分（比分、輪轉、發球方一併還原）</td></tr>
             <tr><td>U</td><td>撤銷上一擊</td></tr>
             <tr><td>Esc</td><td>取消目前選擇／關閉彈窗</td></tr>
-            <tr><td>彈窗內</td><td>發球：1/2/3 種類、I 被接起、A Ace、O 出界；接發：P 完美、G 半到位、N 不到位、E 失誤、0 不評分；攻擊：1–8 依畫面順序選方式、O 攻擊出界、N 攻擊掛網；攔網：2/3/4 切換攔網者、B 得分、T 觸球、R 接球；失誤：1–9 依畫面順序；配球：1–6 選該站位隊友、0 未指定</td></tr>
+            <tr><td>彈窗內</td><td>發球：1/2/3 種類、I 被接起、A Ace、O 出界；接發：P 完美、G 半到位、N 不到位、E 失誤、0 不評分；攻擊：1–8 依畫面順序選方式、O 攻擊出界、N 攻擊掛網；攔網：2/3/4 切換攔網者、B 得分、T 觸球、R 接球；失誤：1–9 依畫面順序；配球：1–6 選該站位隊友、0 未指定、7 吊球、8 二次球扣球、9 推攻（二次攻擊）</td></tr>
         </table>
         <div class="rule-hint">在輸入框、下拉選單或密碼欄打字時，快捷鍵不會觸發。</div>
         <button class="modal-close" onclick="closeShortcutHelp()">關閉（Esc）</button>
@@ -1693,6 +1695,8 @@
             }).join('') + `<button class="none" onclick="chooseSetTarget('', '')">未指定對象</button>`;
         $('set-zone-list').innerHTML = SET_ZONES.map(z =>
             `<button class="zone" onclick="chooseSetTarget('', '', '${z}')">${z}</button>`).join('');
+        $('set-dump-list').innerHTML = DUMP_METHODS.map(m =>
+            `<button class="recommended" onclick="chooseSetDump('${m}')">${m}</button>`).join('');
         $('set-modal').classList.add('show');
     }
     function closeSetModal() {
@@ -1715,6 +1719,23 @@
         }
         if (targetPos) touch.targetPos = Number(targetPos);
         if (targetZone) touch.targetZone = targetZone;
+        rally.touches.push(touch);
+        closeSetModal();
+        saveData();
+        render();
+    }
+
+    // 配球彈窗直接選二次攻擊：這下不記舉球／修正球，改記攻擊觸球（second=true），
+    // 統計計入攻擊次數與二次球攻擊分析；回合不結束，對方接球／攔網或按得分照常流程。
+    function chooseSetDump(method) {
+        const ps = pendingSet;
+        if (!ps || !DUMP_METHODS.includes(method)) return;
+        const rally = state.currentRally;
+        rally.activeTeam = ps.activeTeamNew;
+        rally.waveCount = 3;
+        const touch = stampTouch({ team: ps.team, pos: ps.pos, player: ps.player,
+            category: 'attack', label: method });
+        touch.second = true;
         rally.touches.push(touch);
         closeSetModal();
         saveData();
@@ -2327,6 +2348,7 @@
         }
         if (modalId === 'set-modal') {
             if (k === '0') { chooseSetTarget('', ''); return true; }
+            if (['7','8','9'].includes(k)) { chooseSetDump(DUMP_METHODS[Number(k) - 7]); return true; }
             const n = Number(k);
             if (pendingSet && n >= 1 && n <= 6) {
                 const disp = displayPositions(pendingSet.team);
