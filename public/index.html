@@ -172,6 +172,9 @@
     .attack-custom { display: flex; gap: 6px; margin-top: 10px; }
     .attack-custom input { flex: 1; padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; }
     .attack-custom button { padding: 6px 12px; border: none; border-radius: 4px; background: #007bff; color: white; cursor: pointer; }
+    .attack-error-title { font-weight: bold; font-size: 13px; color: #c0392b; margin: 14px 0 4px; }
+    .attack-error-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; max-width: 360px; }
+    .attack-error-list button { padding: 8px 12px; border-radius: 5px; border: none; background: #c0392b; color: white; cursor: pointer; font-size: 13px; }
 
     .seat .role-tag { font-size: 8px; color: #007bff; font-weight: bold; line-height: 1.1; }
     .seat.back-row .role-tag { color: #6c757d; }
@@ -272,6 +275,8 @@
     .attack-method-list button.recommended{background:#16a34a;}
     .attack-modal-hint{color:var(--ntu-muted);}
     .attack-custom button{background:var(--ntu-blue);}
+    .attack-error-title{color:#fca5a5;}
+    .attack-error-list button{background:var(--ntu-red);}
 
     .history-box{background:var(--ntu-bg);border:1px solid var(--ntu-line);color:var(--ntu-text);}
     .history-item{border-bottom:1px solid var(--ntu-line);}
@@ -711,6 +716,12 @@
             <input type="text" id="attack-custom-input" placeholder="自訂攻擊方式...">
             <button onclick="submitCustomAttack()">確認</button>
         </div>
+        <div class="attack-error-title">⚠️ 這球直接攻擊失誤（對方得分）</div>
+        <div class="attack-modal-hint">攻擊方式依站位預設記錄，賽後可在歷史回合修改</div>
+        <div class="attack-error-list">
+            <button onclick="chooseAttackError('攻擊出界')">攻擊出界</button>
+            <button onclick="chooseAttackError('攻擊掛網')">攻擊掛網</button>
+        </div>
         <button class="modal-close" onclick="closeAttackModal()">取消（不記錄這下）</button>
     </div>
 </div>
@@ -734,7 +745,7 @@
             <tr><td>Ctrl+Z</td><td>撤銷上一分（比分、輪轉、發球方一併還原）</td></tr>
             <tr><td>U</td><td>撤銷上一擊</td></tr>
             <tr><td>Esc</td><td>取消目前選擇／關閉彈窗</td></tr>
-            <tr><td>彈窗內</td><td>發球：1/2/3 種類、I 被接起、A Ace、O 出界；接發：P 完美、G 半到位、N 不到位、E 失誤、0 不評分；攻擊：1–8 依畫面順序選方式；攔網：2/3/4 切換攔網者、B 得分、T 觸球、R 接球；失誤：1–9 依畫面順序</td></tr>
+            <tr><td>彈窗內</td><td>發球：1/2/3 種類、I 被接起、A Ace、O 出界；接發：P 完美、G 半到位、N 不到位、E 失誤、0 不評分；攻擊：1–8 依畫面順序選方式、O 攻擊出界、N 攻擊掛網；攔網：2/3/4 切換攔網者、B 得分、T 觸球、R 接球；失誤：1–9 依畫面順序</td></tr>
         </table>
         <div class="rule-hint">在輸入框、下拉選單或密碼欄打字時，快捷鍵不會觸發。</div>
         <button class="modal-close" onclick="closeShortcutHelp()">關閉（Esc）</button>
@@ -794,8 +805,9 @@
         { cat: 'serve',   title: '發球',            items: ['發球出界', '發球掛網', '發球腳犯規'] },
         { cat: 'net',     title: '網上',            items: ['觸網', '過中線'] },
         { cat: 'contact', title: '擊球',            items: ['二次擊球', '持球', '四次擊球'] },
-        { cat: 'play',    title: '接球／攻擊／攔網', items: ['接球失誤', '攻擊出界', '攔網觸網'] }
+        { cat: 'play',    title: '接球／攻擊／攔網', items: ['接球失誤', '攻擊出界', '攻擊掛網', '攔網觸網'] }
     ];
+    const ATTACK_ERROR_LABELS = ['攻擊出界', '攻擊掛網'];
 
     const $ = id => document.getElementById(id);
     const other = team => (team === 'A' ? 'B' : 'A');
@@ -1685,6 +1697,27 @@
         render();
     }
 
+    // 攻擊彈窗直接記失誤：同時記一筆攻擊觸球（計攻擊次數）與失誤（計攻擊失誤/失誤統計），
+    // 與快速鍵 E、失誤彈窗「攻擊出界」走同一種資料格式，不重複計算。
+    function chooseAttackError(label) {
+        if (!pendingAttack || !ATTACK_ERROR_LABELS.includes(label)) return;
+        // 先檢查結算會被擋下的情況，避免先寫入觸球才發現不能結算
+        if (state.match.finished) { alert('比賽已結束，請按「清空全部紀錄」開始新比賽。'); return; }
+        if (setRallyCount(state.match.currentSet) === 0 && state.serving === null) {
+            alert('本局尚未確定發球方。請先取消，在分數牌點選發球隊伍，再進行記錄。');
+            return;
+        }
+        const { team, pos, player, waveCountNew, activeTeamNew } = pendingAttack;
+        state.currentRally.activeTeam = activeTeamNew;
+        state.currentRally.waveCount = waveCountNew;
+        const method = quickDefaultAttackMethod(team, pos, player);
+        state.currentRally.touches.push(stampTouch({ team, pos, player, category: 'attack', label: method }));
+        const fault = stampTouch({ category: 'play', label, team, pos, player });
+        pendingAttack = null;
+        $('attack-modal').classList.remove('show');
+        finalizeRally(other(team), fault);
+    }
+
     function submitCustomAttack() {
         const val = $('attack-custom-input').value.trim();
         if (!val) return;
@@ -2162,6 +2195,8 @@
             return true;
         }
         if (modalId === 'attack-modal') {
+            if (kl === 'o') { chooseAttackError('攻擊出界'); return true; }
+            if (kl === 'n') { chooseAttackError('攻擊掛網'); return true; }
             const n = Number(k);
             if (pendingAttack && pendingAttack.ordered && n >= 1 && n <= pendingAttack.ordered.length)
                 chooseAttackMethod(pendingAttack.ordered[n - 1]);
@@ -2326,10 +2361,10 @@
                 if (labelEl && labelEl.value) t.label = labelEl.value;
                 const ratingEl = $(`edit-rating-${ti}`);
                 if (ratingEl) t.rating = ratingEl.value || null;
-                // 同步相關失誤的球員（攻擊出界/發球失誤/接球失誤）
+                // 同步相關失誤的球員（攻擊出界/攻擊掛網/發球失誤/接球失誤）
                 const f = rally.fault;
                 if (f && v && f.team === t.team && String(f.player) === String(oldPlayer)
-                    && ((t.category === 'attack' && f.label === '攻擊出界')
+                    && ((t.category === 'attack' && ATTACK_ERROR_LABELS.includes(f.label))
                         || (t.category === 'serve' && f.category === 'serve')
                         || (t.category === 'receive' && f.label === '接球失誤'))) {
                     f.player = v;
@@ -3034,11 +3069,16 @@
                 const o = get(f.team, f.player); o.faults++;
                 o.faultTypes[f.label || '其他失誤'] = (o.faultTypes[f.label || '其他失誤'] || 0) + 1;
                 if (f.label === '接球失誤') { o.rcv++; o.rcvErr++; }
-                if (f.label === '攻擊出界') {
+                if (ATTACK_ERROR_LABELS.includes(f.label)) {
                     o.atkErr++;
                     const lastAtk = [...ts].reverse().find(t => t.category === 'attack' && t.team === f.team && String(t.player) === String(f.player));
                     if (lastAtk) { psBump(o.atkPos, (lastAtk.pos || '?') + '號位', ['err']); o.atkPos[(lastAtk.pos || '?') + '號位'].n--;
                         psBump(o.atkMethod, lastAtk.label || '未記錄方式', ['err']); o.atkMethod[lastAtk.label || '未記錄方式'].n--; }
+                    else { // 只用失誤彈窗記錄、沒有攻擊觸球時，補計一次攻擊次數（不與觸球重複）
+                        o.atk++;
+                        psBump(o.atkPos, (f.pos || '?') + '號位', ['err']);
+                        psBump(o.atkMethod, '未記錄方式', ['err']);
+                    }
                 }
                 if (f.category === 'serve' && !ts.some(t => t.category === 'serve' && t.team === f.team)) { o.srv++; o.srvErr++; }
             }
